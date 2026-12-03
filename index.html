@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#201c1b">
+<title>MEMORIA — История остаётся в памяти</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#201c1b;--panel:#292321;--panel2:#332b28;--ink:#eee5d9;--muted:#b7a99b;--line:#51443e;--gold:#c9ad83;--cream:#e9e0d4;--red:#8e514d;--green:#71836d;--shadow:0 16px 48px #100d0c66}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#55443a 0,#201c1b 55%);color:var(--ink);font:16px/1.5 Georgia,"Times New Roman",serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.shell{width:min(960px,100%);margin:auto;padding:24px 18px 56px}
+header{padding:20px 0 24px;border-bottom:1px solid var(--line);text-align:center;position:relative}
+.brand{font-size:clamp(35px,8vw,54px);letter-spacing:.22em;color:var(--cream);margin:0 0 3px}.tag{color:var(--gold);font-style:italic;letter-spacing:.04em}.orn{color:var(--gold);letter-spacing:.55em;font-size:13px;margin:12px 0}
+main{max-width:760px;margin:28px auto}.panel{background:linear-gradient(145deg,#302825,#26211f);border:1px solid var(--line);border-radius:5px;padding:22px;box-shadow:var(--shadow);position:relative}
+.panel:before{content:"";position:absolute;inset:7px;border:1px solid #51443e66;pointer-events:none}
+h2,h3{font-weight:normal;color:var(--cream);margin:0 0 12px}h2{font-size:25px}p{margin:8px 0;color:var(--muted)}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.action{border:1px solid var(--line);background:#342b27;color:var(--ink);padding:16px;border-radius:4px;text-align:left;min-height:84px;transition:.2s}.action:hover{border-color:var(--gold);background:#3c302b}.action strong{display:block;color:var(--cream);font-size:17px;font-weight:normal}.action span{font-size:13px;color:var(--muted)}
+button.primary{background:var(--gold);color:#211b18;border:1px solid var(--gold);padding:12px 18px;border-radius:3px;font-weight:bold}
+button.secondary,.linkbtn{background:transparent;border:1px solid var(--line);color:var(--ink);padding:11px 16px;border-radius:3px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+label{display:block;color:var(--muted);font-size:14px;margin:12px 0 5px}input{width:100%;background:#1d1918;border:1px solid var(--line);padding:12px;color:var(--ink);border-radius:3px;outline:none}input:focus{border-color:var(--gold)}
+.auth{max-width:430px;margin:36px auto}.auth .switch{color:var(--gold);text-decoration:underline;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}.stat{padding:12px;background:#211c1a;border:1px solid var(--line);text-align:center}.stat b{display:block;font-size:25px;color:var(--gold);font-weight:normal}.stat small{color:var(--muted)}
+.question{font-size:21px;color:var(--cream);margin:20px 0}.answers{display:grid;gap:9px}.answer{display:flex;gap:12px;text-align:left;width:100%;background:#211c1a;border:1px solid var(--line);padding:13px;color:var(--ink);border-radius:3px}.answer .letter{color:var(--gold);min-width:22px}.answer.correct{border-color:var(--green);background:#29342a}.answer.wrong{border-color:var(--red);background:#3a2927}.answer:disabled{cursor:default}
+.progress{height:5px;background:#4a3d37;margin:15px 0}.progress div{height:100%;background:var(--gold);width:0}
+.hidden{display:none!important}.notice{border-left:2px solid var(--gold);padding:8px 12px;margin:14px 0;color:var(--muted);font-size:13px}.history-item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}.footer{text-align:center;color:#8f8176;font-size:12px;margin-top:35px}
+@media(max-width:540px){.shell{padding:12px 12px 40px}.panel{padding:18px 15px}.grid{grid-template-columns:1fr}.brand{letter-spacing:.15em}.question{font-size:19px}.stats{gap:6px}.stat{padding:9px 4px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div class="orn">✦ ───────── ❦ ───────── ✦</div><h1 class="brand">MEMORIA</h1><div class="tag">История остаётся в памяти.</div><div class="orn">❦</div></header>
+<main>
+<section id="auth" class="panel auth">
+ <h2 id="authTitle">Вход в MEMORIA</h2><p id="authHint">Продолжи подготовку к ЕНТ.</p>
+ <div id="nickWrap" class="hidden"><label for="nickname">Псевдоним</label><input id="nickname" maxlength="24" autocomplete="nickname" placeholder="Например, Historian"></div>
+ <label for="email">Электронная почта</label><input id="email" type="email" autocomplete="email" placeholder="name@example.com">
+ <label for="password">Пароль</label><input id="password" type="password" autocomplete="current-password" placeholder="Не менее 8 символов">
+ <div id="repeatWrap" class="hidden"><label for="repeat">Повтори пароль</label><input id="repeat" type="password" autocomplete="new-password"></div>
+ <div class="row"><button class="primary" id="authSubmit">Войти</button><span class="muted" id="switchText">Нет аккаунта? <span class="switch" id="switchAuth">Зарегистрироваться</span></span></div>
+ <p id="authMessage" class="notice hidden"></p>
+</section>
+<section id="home" class="hidden">
+ <div class="panel">
+  <p class="muted">ЛИЧНЫЙ КАБИНЕТ</p><h2 id="welcome">Добро пожаловать</h2><p>Твоя подготовка к истории Казахстана — в одном месте.</p>
+  <div class="stats"><div class="stat"><b id="bankCount">—</b><small>вопросов в базе</small></div><div class="stat"><b id="testsCount">0</b><small>завершённых тестов</small></div><div class="stat"><b id="avgScore">—</b><small>средний результат</small></div></div>
+  <div class="grid">
+   <button class="action" id="startBtn"><strong>Начать тренировку</strong><span>20 случайных вопросов</span></button>
+   <button class="action" id="allBtn"><strong>Все вопросы</strong><span>Пройти полную базу</span></button>
+   <button class="action" id="historyBtn"><strong>Мои результаты</strong><span>История тренировок</span></button>
+   <button class="action" id="wrongBtn"><strong>Повторить ошибки</strong><span>Вопросы, в которых ошиблась</span></button>
+  </div>
+  <div class="row"><button class="secondary" id="signOut">Выйти из аккаунта</button></div>
+  <p id="bankStatus" class="notice">Загружаю базу вопросов…</p>
+ </div>
+</section>
+<section id="quiz" class="panel hidden">
+ <div class="row" style="justify-content:space-between;margin:0"><span class="muted" id="quizMode">Тренировка</span><span class="muted" id="position">1 / 20</span></div>
+ <div class="progress"><div id="bar"></div></div><div class="question" id="question"></div><div class="answers" id="answers"></div>
+ <p id="feedback" class="notice hidden"></p><div class="row"><button class="primary hidden" id="nextBtn">Далее</button><button class="secondary" id="skipBtn">Пропустить</button><button class="secondary" id="quitBtn">Завершить</button></div>
+</section>
+<section id="result" class="panel hidden"><h2>Тренировка завершена</h2><p id="resultText"></p><div class="row"><button class="primary" id="againBtn">Новая тренировка</button><button class="secondary" id="homeBtn">На главную</button></div></section>
+<section id="history" class="panel hidden"><h2>Мои результаты</h2><div id="historyList"></div><div class="row"><button class="secondary" id="historyHome">На главную</button></div></section>
+</main>
+<div class="footer">MEMORIA · Подготовка к ЕНТ · История Казахстана</div>
+</div>
+<script>
+const SUPABASE_URL="https://vdxyynshjfxiqryfhoex.supabase.co";
+const SUPABASE_KEY="sb_publishable_WYyg6eNh3XfMFODHwK5Rzg_-9K9aBqt6";
+const BANK_URL="https://raw.githubusercontent.com/Sonisaema/ent-history-trainer/main/index.html";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+let isSignup=false,bank=[],session=[],index=0,right=0,wrong=0,skipped=0,answered=false,wrongIds=JSON.parse(localStorage.getItem("memoria_wrong_ids")||"[]"),currentUser=null;
+function show(id){["auth","home","quiz","result","history"].forEach(x=>$(x).classList.toggle("hidden",x!==id))}
+function message(t){$("authMessage").textContent=t;$("authMessage").classList.remove("hidden")}
+function setAuthMode(signup){isSignup=signup;$("authTitle").textContent=signup?"Создать аккаунт":"Вход в MEMORIA";$("authHint").textContent=signup?"Регистрация займёт всего минуту.":"Продолжи подготовку к ЕНТ.";$("nickWrap").classList.toggle("hidden",!signup);$("repeatWrap").classList.toggle("hidden",!signup);$("authSubmit").textContent=signup?"Зарегистрироваться":"Войти";$("switchText").innerHTML=signup?'Уже есть аккаунт? <span class="switch" id="switchAuth">Войти</span>':'Нет аккаунта? <span class="switch" id="switchAuth">Зарегистрироваться</span>'; $("switchAuth").onclick=()=>setAuthMode(!isSignup);$("authMessage").classList.add("hidden")}
+$("switchAuth").onclick=()=>setAuthMode(true);
+$("authSubmit").onclick=async()=>{
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){message("Заполни электронную почту и пароль.");return}
+ if(isSignup){
+  const nick=$("nickname").value.trim();
+  if(!nick){message("Укажи псевдоним.");return}
+  if(password.length<8){message("Пароль должен содержать не менее 8 символов.");return}
+  if(password!==$("repeat").value){message("Пароли не совпадают.");return}
+  const {data,error}=await db.auth.signUp({email,password,options:{data:{nickname:nick}}});
+  if(error){message(error.message);return}
+  if(data.session){currentUser=data.user;await enterHome()}else message("Аккаунт создан. Проверь почту и подтверди адрес, затем войди.");
+ }else{
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error){message("Не удалось войти. Проверь почту и пароль.");return}
+  currentUser=data.user;await enterHome()
+ }
+};
+async function enterHome(){
+ if(!currentUser){const {data}=await db.auth.getUser();currentUser=data.user}
+ if(!currentUser)return;
+ const nick=currentUser.user_metadata?.nickname||currentUser.email?.split("@")[0]||"ученик";
+ $("welcome").textContent="Добро пожаловать, "+nick;
+ show("home");await loadBank();await loadStats()
+}
+async function loadBank(){
+ $("bankStatus").textContent="Загружаю 1 039 вопросов…";
+ try{
+  const res=await fetch(BANK_URL,{cache:"no-store"});if(!res.ok)throw Error("Не удалось получить базу");
+  const html=await res.text();const doc=new DOMParser().parseFromString(html,"text/html");const node=doc.querySelector("#questionData");
+  if(!node)throw Error("В исходном файле не найдена база вопросов");
+  const parsed=JSON.parse(node.textContent);if(!Array.isArray(parsed)||parsed.length<1000)throw Error("База загрузилась не полностью");
+  bank=parsed;$("bankCount").textContent=bank.length.toLocaleString("ru-RU");$("bankStatus").textContent="База загружена. Можно начинать тренировку.";
+ }catch(e){$("bankStatus").textContent="Не удалось загрузить базу вопросов. Проверь подключение к интернету и обнови страницу."}
+}
+async function loadStats(){
+ const {data,error}=await db.from("test_results").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(100);
+ if(error){$("testsCount").textContent="—";$("avgScore").textContent="—";return}
+ const rows=data||[];$("testsCount").textContent=rows.length;
+ const avg=rows.length?Math.round(rows.reduce((s,r)=>s+Number(r.score||0),0)/rows.length):0;
+ $("avgScore").textContent=rows.length?avg+"%":"—";
+}
+function shuffled(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function begin(mode){
+ if(!bank.length){$("bankStatus").textContent="База вопросов ещё не загружена.";show("home");return}
+ let pool=mode==="wrong"?bank.filter(q=>wrongIds.includes(q.id)):shuffled(bank);
+ if(mode==="sample")pool=shuffled(bank).slice(0,20);
+ session=mode==="all"?pool:pool.slice(0,mode==="wrong"?pool.length:20);
+ if(!session.length){alert("Пока нет сохранённых ошибок.");return}
+ index=0;right=0;wrong=0;skipped=0;answered=false;$("quizMode").textContent=mode==="all"?"Все вопросы":mode==="wrong"?"Повтор ошибок":"Тренировка · 20 вопросов";show("quiz");render()
+}
+function render(){
+ const q=session[index];answered=false;$("position").textContent=(index+1)+" / "+session.length;$("bar").style.width=(index/session.length*100)+"%";$("question").textContent=q.q;$("answers").innerHTML="";$("feedback").classList.add("hidden");$("nextBtn").classList.add("hidden");$("skipBtn").classList.remove("hidden");
+ q.options.forEach((opt,i)=>{const b=document.createElement("button");b.className="answer";const l=document.createElement("span");l.className="letter";l.textContent="ABCD"[i];const t=document.createElement("span");t.textContent=opt;b.append(l,t);b.onclick=()=>choose(i);$("answers").append(b)})
+}
+function choose(i){
+ if(answered)return;answered=true;const q=session[index];
+ [...$("answers").children].forEach((b,j)=>{b.disabled=true;if(j===q.correct)b.classList.add("correct");if(j===i&&i!==q.correct)b.classList.add("wrong")});
+ if(i===q.correct){right++;wrongIds=wrongIds.filter(id=>id!==q.id);$("feedback").textContent="Верно."}else{wrong++;if(!wrongIds.includes(q.id))wrongIds.push(q.id);$("feedback").textContent="Правильный ответ: "+ "ABCD"[q.correct]+") "+q.options[q.correct]}
+ localStorage.setItem("memoria_wrong_ids",JSON.stringify(wrongIds));$("feedback").classList.remove("hidden");$("nextBtn").classList.remove("hidden");$("skipBtn").classList.add("hidden")
+}
+function next(){index++;if(index>=session.length){finish();return}render()}
+function skip(){skipped++;next()}
+async function finish(){
+ show("result");$("bar").style.width="100%";const done=right+wrong,pct=done?Math.round(right/done*100):0;
+ $("resultText").textContent=`Правильно: ${right}. Ошибок: ${wrong}. Пропущено: ${skipped}. Результат: ${pct}%.`;
+ if(currentUser){const {error}=await db.from("test_results").insert({user_id:currentUser.id,score:pct,total:done});if(error)$("resultText").textContent+=" Результат не удалось сохранить в аккаунте."}
+ await loadStats()
+}
+$("startBtn").onclick=()=>begin("sample");$("allBtn").onclick=()=>begin("all");$("wrongBtn").onclick=()=>begin("wrong");$("historyBtn").onclick=loadHistory;
+$("nextBtn").onclick=next;$("skipBtn").onclick=skip;$("quitBtn").onclick=finish;$("againBtn").onclick=()=>begin("sample");$("homeBtn").onclick=()=>show("home");$("historyHome").onclick=()=>show("home");
+async function loadHistory(){
+ show("history");$("historyList").textContent="Загружаю…";
+ const {data,error}=await db.from("test_results").select("*").eq("user_id",currentUser.id).order("created_at",{ascending:false}).limit(50);
+ if(error){$("historyList").textContent="Не удалось загрузить результаты. Проверь настройки таблицы test_results.";return}
+ $("historyList").innerHTML="";
+ if(!data.length){$("historyList").textContent="Здесь появятся результаты твоих тренировок.";return}
+ data.forEach(r=>{const d=document.createElement("div");d.className="history-item";const date=document.createElement("span");date.textContent=new Date(r.created_at).toLocaleString("ru-RU");const score=document.createElement("strong");score.textContent=Number(r.score||0)+"%";d.append(date,score);$("historyList").append(d)})
+}
+$("signOut").onclick=async()=>{await db.auth.signOut();currentUser=null;show("auth")};
+$("startBtn").disabled=true;$("allBtn").disabled=true;
+db.auth.getSession().then(async({data})=>{if(data.session){currentUser=data.session.user;await enterHome()}});
+db.auth.onAuthStateChange((_event,session)=>{if(session){currentUser=session.user}});
+setInterval(()=>{if(bank.length){$("startBtn").disabled=false;$("allBtn").disabled=false}},500);
+</script>
+</body></html>
